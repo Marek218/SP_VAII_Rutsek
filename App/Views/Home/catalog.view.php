@@ -1,3 +1,4 @@
+
 <?php
 
 /** @var \App\Models\Game[] $games */
@@ -12,6 +13,31 @@
         </div>
     </section>
 
+    <section class="catalog-filters" aria-label="Filtrovanie hier">
+        <label>
+            Hľadať podľa názvu
+            <input id="catalog-search" type="search" placeholder="Názov hry...">
+        </label>
+
+        <label>
+            Vývojár
+            <select id="catalog-developer">
+                <option value="">Všetci vývojári</option>
+            </select>
+        </label>
+
+        <label>
+            Rok vydania
+            <input id="catalog-year" type="number"
+                   min="1970" max="2100" placeholder="Napr. 2023">
+        </label>
+
+        <button id="catalog-reset" type="button">Vymazať filtre</button>
+
+        <p id="catalog-results" aria-live="polite"></p>
+        <p id="catalog-no-results" hidden>Nenašli sa žiadne hry.</p>
+    </section>
+
     <?php if ($games === []) { ?>
         <section class="catalog-empty">
             <h2>Katalóg je zatiaľ prázdny</h2>
@@ -21,12 +47,20 @@
         <section class="catalog-grid" aria-label="Katalóg hier">
             <?php foreach ($games as $game) {
                 $coverImage = $game->getCoverImage();
-                $developer = $game->getOneRelated(\App\Models\Developer::class, 'developer_id');
+                $developer = $game->getOneRelated(
+                        \App\Models\Developer::class,
+                        'developer_id'
+                );
                 ?>
-                <article class="catalog-card">
+                <article class="catalog-card"
+                         data-name="<?= e($game->getName() ?? '') ?>"
+                         data-year="<?= e((string)($game->getReleaseDate() ?? '')) ?>"
+                         data-developer="<?= e($developer?->getName() ?? '') ?>">
                     <div class="catalog-cover">
-                        <img src="<?= e($coverImage) ?>" alt="Obal hry <?= e($game->getName()) ?>">
+                        <img src="<?= e($coverImage) ?>"
+                             alt="Obal hry <?= e($game->getName()) ?>">
                     </div>
+
                     <div class="catalog-card-content">
                         <div class="catalog-card-meta">
                             <span><?= e($game->getReleaseDate()) ?></span>
@@ -34,10 +68,12 @@
                                 <span><?= e($developer->getName()) ?></span>
                             <?php } ?>
                         </div>
+
                         <h2><?= e($game->getName()) ?></h2>
                         <p><?= e($game->getDescription()) ?></p>
+
                         <a class="catalog-card-link" href="">
-                            pridat do Zoznamu a/alebo do wishlistu
+                            Pridať do zoznamu a/alebo do wishlistu
                         </a>
                     </div>
                 </article>

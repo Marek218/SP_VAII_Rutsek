@@ -5,6 +5,56 @@
 .catalog-header p{
     color: var(--grey-text-color);
 }
+.catalog-filters {
+    display: grid;
+    grid-template-columns: 2fr repeat(4, 1fr);
+    align-items: end;
+    gap: 14px;
+    margin-bottom: 22px;
+    padding: 18px;
+    border: 1px solid var(--border-outline-color);
+    border-radius: 12px;
+    background-color: grey;
+}
+
+.catalog-filters label {
+    display: grid;
+    gap: 7px;
+    color: var(--grey-text-color);
+    font-size: 13px;
+}
+
+.catalog-filters input,
+.catalog-filters select {
+    width: 100%;
+    min-height: 40px;
+    padding: 8px 10px;
+    color: var(--normal-text-color);
+    border: 1px solid var(--border-outline-color);
+    border-radius: 7px;
+    background: #17191f;
+}
+
+.catalog-filters button {
+    padding: 8px 12px;
+    color: var(--normal-text-color);
+    border: 1px solid var(--border-outline-color);
+    border-radius: 7px;
+    background: transparent;
+    cursor: pointer;
+}
+
+.catalog-filters button:hover {
+    border-color: #5276b5;
+}
+
+#catalog-results,
+#catalog-no-results {
+    grid-column: 1 / -1;
+    margin: 0;
+    color: var(--grey-text-color);
+    font-size: 13px;
+}
 
 .catalog-grid {
     display: grid;
@@ -60,4 +110,24 @@
 .catalog-card-link {
     color: var(--normal-text-color);
     font-size: 12px;
+}
+
+@media (max-width: 900px) {
+    .catalog-filters {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .catalog-filters label:first-child {
+        grid-column: 1 / -1;
+    }
+}
+
+@media (max-width: 520px) {
+    .catalog-filters {
+        grid-template-columns: 1fr;
+    }
+
+    .catalog-filters label:first-child {
+        grid-column: auto;
+    }
 }
