@@ -112,6 +112,32 @@
     font-size: 12px;
 }
 
+.catalog-add-form {
+    display: grid;
+    gap: 10px;
+}
+
+.catalog-add-form label {
+    display: grid;
+    gap: 5px;
+    color: var(--grey-text-color);
+    font-size: 12px;
+}
+
+.catalog-add-form select,
+.catalog-add-form button {
+    min-height: 36px;
+    padding: 7px 9px;
+    color: var(--normal-text-color);
+    border: 1px solid var(--border-outline-color);
+    border-radius: 7px;
+    background: #17191f;
+}
+
+.catalog-add-form button {
+    cursor: pointer;
+}
+
 @media (max-width: 900px) {
     .catalog-filters {
         grid-template-columns: repeat(2, minmax(0, 1fr));

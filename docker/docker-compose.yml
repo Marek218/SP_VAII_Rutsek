@@ -13,7 +13,8 @@ services:
   db:
     image: mariadb
     volumes:
-      - ./sql:/docker-entrypoint-initdb.d
+      - ./sql/init/catalog-data.sql:/docker-entrypoint-initdb.d/01-catalog-data.sql:ro
+      - ./sql/init/database-dump.sql:/docker-entrypoint-initdb.d/02-database-dump.sql:ro
     environment:
       MARIADB_ROOT_PASSWORD: ${MARIADB_ROOT_PASSWORD}
       MARIADB_DATABASE: ${MARIADB_DATABASE}

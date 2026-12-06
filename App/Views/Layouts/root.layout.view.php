@@ -4,6 +4,20 @@
 /** @var \Framework\Auth\AppUser $user */
 /** @var \Framework\Support\LinkGenerator $link */
 
+$currentController = isset($_GET['c']) && is_string($_GET['c'])
+    ? strtolower($_GET['c'])
+    : 'home';
+$currentAction = isset($_GET['a']) && is_string($_GET['a'])
+    ? strtolower($_GET['a'])
+    : 'index';
+
+$isActive = static function (string $controller, string $action) use (
+    $currentController,
+    $currentAction
+): bool {
+    return $currentController === $controller && $currentAction === $action;
+};
+
 ?>
 <!DOCTYPE html>
 <html lang="sk">
@@ -34,7 +48,9 @@
         <span class="brand-name">PlayStation <small>Games Tracker</small></span>
     </a>
     <nav class="main-nav" id="main-nav" aria-label="Hlavná navigácia">
-        <a class="nav-item" href="<?= $link->url('home.index') ?>">
+        <a class="nav-item<?= $isActive('home', 'index') ? ' active' : '' ?>"
+           href="<?= $link->url('home.index') ?>"
+            <?= $isActive('home', 'index') ? 'aria-current="page"' : '' ?>>
             <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
                  stroke-linecap="round" stroke-linejoin="round">
                 <rect width="7" height="9" x="3" y="3" rx="1"/>
@@ -44,7 +60,9 @@
             </svg>
             <span>Prehľad</span>
         </a>
-        <a class="nav-item" href="<?= $link->url('home.catalog') ?>">
+        <a class="nav-item<?= $isActive('home', 'catalog') ? ' active' : '' ?>"
+           href="<?= $link->url('home.catalog') ?>"
+            <?= $isActive('home', 'catalog') ? 'aria-current="page"' : '' ?>>
             <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
                  stroke-linecap="round" stroke-linejoin="round">
                 <circle cx="12" cy="12" r="10"/>
@@ -52,7 +70,9 @@
             </svg>
             <span>Katalóg hier</span>
         </a>
-        <a class="nav-item" href="<?= $link->url('home.collection') ?>">
+        <a class="nav-item<?= $isActive('home', 'collection') ? ' active' : '' ?>"
+           href="<?= $link->url('home.collection') ?>"
+            <?= $isActive('home', 'collection') ? 'aria-current="page"' : '' ?>>
             <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
                  stroke-linecap="round" stroke-linejoin="round">
                 <path d="m16 6 4 14"/>
@@ -62,7 +82,9 @@
             </svg>
             <span>Moja zbierka</span>
         </a>
-        <a class="nav-item" href="<?= $link->url('home.profile') ?>">
+        <a class="nav-item<?= $isActive('home', 'profile') ? ' active' : '' ?>"
+           href="<?= $link->url('home.profile') ?>"
+            <?= $isActive('home', 'profile') ? 'aria-current="page"' : '' ?>>
             <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
                  stroke-linecap="round" stroke-linejoin="round">
                 <circle cx="12" cy="8" r="5"/>
@@ -71,6 +93,9 @@
             <span>Môj profil</span>
         </a>
     </nav>
+    <?php if ($user->isLoggedIn() && $user->getRole() === 'admin') { ?>
+        <a class="nav-item" href="<?= $link->url('admin.index') ?>">Administrácia</a>
+    <?php } ?>
     <?php if ($user->isLoggedIn()) { ?>
     <details class="account">
         <summary class="avatar-button">M</summary>

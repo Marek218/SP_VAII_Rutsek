@@ -3,6 +3,7 @@
 namespace App\Controllers;
 
 use App\Models\Developer;
+use App\Models\Collection;
 use App\Models\Game;
 use Exception;
 use Framework\Core\BaseController;
@@ -14,7 +15,12 @@ class GameController extends BaseController
 {
     public function authorize(Request $request, string $action): bool
     {
-        return $this->user->isLoggedIn();
+        return match ($action) {
+            'index' => true,
+            'addToCollection' => $this->user->isLoggedIn(),
+            'save', 'delete' => $this->user->isLoggedIn() && $this->user->getRole() === 'admin',
+            default => false,
+        };
     }
 
     /**
@@ -23,6 +29,53 @@ class GameController extends BaseController
     public function index(Request $request): Response
     {
         return $this->html(['games' => Game::getAll()]);
+    }
+
+    public function addToCollection(Request $request): Response
+    {
+        if (!$request->isPost()) {
+            throw new HttpException(405);
+        }
+
+        $gameId = filter_var($request->value('game_id'), FILTER_VALIDATE_INT);
+        $platform = filter_var($request->value('platform'), FILTER_VALIDATE_INT);
+        $ownership = $request->value('ownership');
+        $status = $request->value('status');
+        $rating = filter_var($request->value('rating'), FILTER_VALIDATE_INT);
+        $notes = $request->value('notes');
+
+        if ($gameId === false || $gameId < 1 || Game::getOne($gameId) === null) {
+            throw new HttpException(404, 'Vybraná hra neexistuje.');
+        }
+        if (!in_array($platform, [4, 5], true)) {
+            throw new HttpException(400, 'Vyber platnú platformu.');
+        }
+        if (!in_array($ownership, ['physical', 'digital'], true)) {
+            throw new HttpException(400, 'Vyber platný spôsob vlastníctva.');
+        }
+        if (!in_array($status, ['completed', 'playing', 'on_hold', 'dropped', 'plan_to_play'], true)) {
+            throw new HttpException(400, 'Vyber platný stav hry.');
+        }
+        if ($rating === false || $rating < 0 || $rating > 10) {
+            throw new HttpException(400, 'Hodnotenie musí byť od 0 do 10.');
+        }
+        if (!is_string($notes) || mb_strlen($notes) > 32) {
+            throw new HttpException(400, 'Poznámka môže mať najviac 32 znakov.');
+        }
+
+        $added = Collection::addGameForUser(
+            $this->user->getId(),
+            $gameId,
+            $platform,
+            $ownership,
+            $status,
+            $rating,
+            trim($notes) === '' ? null : trim($notes)
+        );
+
+        return $this->redirect($this->url('home.collection', [
+            $added ? 'added' : 'alreadyAdded' => '1',
+        ]));
     }
 
     /**

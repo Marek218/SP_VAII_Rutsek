@@ -86,6 +86,22 @@ header {
     background-color: var(--border-fill-color);
     color: var(--normal-text-color);
 }
+
+.nav-item.active {
+    background-color: #1e3157;
+    color: #82a4eb;
+}
+
+.nav-item.active svg {
+    color: #82a4eb;
+}
+
+.nav-item.active:hover,
+.nav-item.active:focus-visible {
+    background-color: #283b61;
+    color: #a9c1ff;
+}
+
 .login {
     margin-left: auto !important;
 }

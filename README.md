@@ -131,3 +131,21 @@ Entita predstavuje spoločnosť, ktorá vytvorila danú hru.
 - Upozornenie používateľa pri pridávaní hry do zbierky, ak ju už má v zozname želaní.
 - Zobrazenie odporúčaných hier na základe používateľovej zbierky.
 - Implementácia externého API pre získavanie informácií o hrách z externých zdrojov.
+
+## Spustenie projektu a testovacie účty
+
+V koreňovom adresári projektu spustite aplikáciu a databázu príkazom:
+
+```bash
+docker compose --env-file docker/.env -f docker/docker-compose.yml up -d
+```
+
+Pri prvom spustení na prázdnom databázovom zväzku MariaDB automaticky spustí najprv `docker/sql/init/catalog-data.sql` (vývojári a katalóg hier) a potom `docker/sql/init/database-dump.sql` (používatelia a ich osobné zbierky). Oba súbory sú pripojené samostatne do Docker inicializácie v tomto poradí. Každý účet má v zbierke aspoň päť hier.
+
+| Používateľské meno | Heslo | Rola |
+|---|---|---|
+| `jozko12` | `jozko123` | používateľ |
+| `tarzan_5` | `tarzan5` | používateľ |
+| `admin` | `admin123` | administrátor |
+
+Účty a heslá sú určené výhradne na testovanie. Heslá sú v databáze uložené vo forme bezpečných PHP password hashov. Inicializačný SQL súbor sa spúšťa iba pri vytvorení prázdneho dátového zväzku; už existujúcu databázu automaticky nemení.
