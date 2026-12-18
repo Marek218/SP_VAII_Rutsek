@@ -3,6 +3,7 @@
 /** @var array<int, array<string, mixed>> $games */
 /** @var bool $added */
 /** @var bool $alreadyAdded */
+/** @var bool $updated */
 /** @var \Framework\Support\LinkGenerator $link */
 ?>
 
@@ -19,6 +20,8 @@
         <p role="status">Hra bola pridaná do tvojej zbierky.</p>
     <?php } elseif ($alreadyAdded) { ?>
         <p role="status">Táto hra už v tvojej zbierke je.</p>
+    <?php } elseif ($updated) { ?>
+        <p role="status">Údaje hry boli upravené.</p>
     <?php } ?>
 
     <?php if ($games === []) { ?>
@@ -60,6 +63,9 @@
                         <?php if ($game['notes'] !== null && $game['notes'] !== '') { ?>
                             <p>Poznámka: <?= e($game['notes']) ?></p>
                         <?php } ?>
+                        <a class="button" href="<?= $link->url('game.collectionForm', [
+                            'game_id' => $game['game_id'],
+                        ]) ?>">Upraviť údaje</a>
                     </div>
                 </article>
             <?php } ?>

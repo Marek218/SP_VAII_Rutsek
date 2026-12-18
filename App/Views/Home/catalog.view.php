@@ -74,16 +74,9 @@
                         <p><?= e($game->getDescription()) ?></p>
 
                         <?php if ($user->isLoggedIn()) { ?>
-                            <form method="post" action="<?= $link->url('game.addToCollection') ?>">
-                                <input type="hidden" name="game_id" value="<?= e($game->getId()) ?>">
-                                <input type="hidden" name="platform" value="5">
-                                <input type="hidden" name="ownership" value="digital">
-                                <input type="hidden" name="status" value="plan_to_play">
-                                <input type="hidden" name="rating" value="0">
-                                <input type="hidden" name="notes" value="">
-
-                                <button class="add-developer-button" type="submit">Pridať do zbierky</button>
-                            </form>
+                            <a class="button" href="<?= $link->url('game.collectionForm', [
+                                'game_id' => $game->getId(),
+                            ]) ?>">Pridať do zbierky</a>
                         <?php } else { ?>
                             <a class="catalog-card-link" href="<?= $link->url('auth.login') ?>">
                                 Prihlás sa a pridaj do zbierky

@@ -18,15 +18,7 @@ class Collection
         ?string $notes
     ): bool {
         $connection = Connection::getInstance();
-        $collection = $connection->prepare(
-            'SELECT `id` FROM `collections` WHERE `user_id` = ?'
-        );
-        $collection->execute([$userId]);
-        $collectionId = $collection->fetchColumn();
-
-        if ($collectionId === false) {
-            throw new \RuntimeException('The logged-in user does not have a collection.');
-        }
+        $collectionId = self::getCollectionIdForUser($userId);
 
         $statement = $connection->prepare(
             'INSERT INTO `collection_game` '
@@ -53,6 +45,45 @@ class Collection
         }
     }
 
+    public static function getGameForUser(int $userId, int $gameId): ?array
+    {
+        $statement = Connection::getInstance()->prepare(
+            'SELECT cg.`platform`, cg.`ownership`, cg.`status`, cg.`rating`, cg.`notes` '
+            . 'FROM `collections` c '
+            . 'INNER JOIN `collection_game` cg ON cg.`collection_id` = c.`id` '
+            . 'WHERE c.`user_id` = ? AND cg.`game_id` = ?'
+        );
+        $statement->execute([$userId, $gameId]);
+        $game = $statement->fetch(PDO::FETCH_ASSOC);
+
+        return $game === false ? null : $game;
+    }
+
+    public static function updateGameForUser(
+        int $userId,
+        int $gameId,
+        int $platform,
+        string $ownership,
+        string $status,
+        int $rating,
+        ?string $notes
+    ): bool {
+        $statement = Connection::getInstance()->prepare(
+            'UPDATE `collection_game` SET `platform` = ?, `ownership` = ?, `status` = ?, '
+            . '`rating` = ?, `notes` = ? WHERE `collection_id` = ? AND `game_id` = ?'
+        );
+
+        return $statement->execute([
+            $platform,
+            $ownership,
+            $status,
+            $rating,
+            $notes,
+            self::getCollectionIdForUser($userId),
+            $gameId,
+        ]);
+    }
+
     public static function getGamesForUser(int $userId): array
     {
         $statement = Connection::getInstance()->prepare(
@@ -68,5 +99,20 @@ class Collection
         $statement->execute([$userId]);
 
         return $statement->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    private static function getCollectionIdForUser(int $userId): int
+    {
+        $collection = Connection::getInstance()->prepare(
+            'SELECT `id` FROM `collections` WHERE `user_id` = ?'
+        );
+        $collection->execute([$userId]);
+        $collectionId = $collection->fetchColumn();
+
+        if ($collectionId === false) {
+            throw new \RuntimeException('The logged-in user does not have a collection.');
+        }
+
+        return (int)$collectionId;
     }
 }

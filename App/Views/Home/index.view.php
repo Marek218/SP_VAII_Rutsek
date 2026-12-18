@@ -1,19 +1,27 @@
 <?php
 
+/** @var string|null $userName */
+/** @var bool $isLoggedIn */
+/** @var array<string, int> $stats */
+/** @var array<string, string> $statusLabels */
+/** @var array<int, array{label: string, class: string, count: int, percentage: float}> $statusStats */
+/** @var array<int, array<string, mixed>> $playingGames */
+/** @var array<int, array<string, mixed>> $recentGames */
+/** @var array<int, array<string, mixed>> $plannedGames */
 /** @var \Framework\Support\LinkGenerator $link */
+
+$gameCollectionUrl = static fn(array $game): string => $link->url('game.collectionForm', [
+        'game_id' => $game['game_id'],
+]);
 ?>
 
 <main class="body-content">
-    <section class="welcome-row">
-        <div>
-            <h1>Ahoj, Marek.</h1>
-            <p>Tvoja ďalšia kapitola čaká. Čo si dnes zahráš?</p>
-        </div>
-    </section>
+    <h1><?= $isLoggedIn ? 'Ahoj, ' . e($userName) . '.' : 'Vitaj v PlayStation Games Tracker.' ?></h1>
+    <p>Tvoja ďalšia kapitola čaká. Čo si dnes zahráš?</p>
 
-    <section class="stats-grid">
-        <article class="stat-card">
-            <div><strong>24</strong><span>Hier v zbierke</span></div>
+    <section class="stats-grid" aria-label="Štatistiky zbierky">
+        <div class="stat-card">
+            <div><strong><?= e($stats['total']) ?></strong><span>Hier v zbierke</span></div>
             <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
                  stroke-linecap="round" stroke-linejoin="round">
                 <path d="m16 6 4 14"/>
@@ -21,42 +29,36 @@
                 <path d="M8 8v12"/>
                 <path d="M4 4v16"/>
             </svg>
-        </article>
-        <article class="stat-card">
-            <div><strong>10</strong><span>Dohraných hier</span></div>
-            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
-                 stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
-                 class="lucide lucide-circle-check preview-icon">
+        </div>
+        <div class="stat-card">
+            <div><strong><?= e($stats['completed']) ?></strong><span>Dohraných hier</span></div>
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                 stroke-linecap="round" stroke-linejoin="round">
                 <circle cx="12" cy="12" r="10"/>
                 <path d="m16 9-5.5 5.5L8 12"/>
             </svg>
-        </article>
-        <article class="stat-card">
-            <div><strong>6</strong><span>Rozohraných hier</span></div>
-            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
-                 stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
-                 class="lucide lucide-gamepad-2 preview-icon">
-                <line x1="6" x2="10" y1="11" y2="11"/>
-                <line x1="8" x2="8" y1="9" y2="13"/>
-                <line x1="15" x2="15.01" y1="12" y2="12"/>
-                <line x1="18" x2="18.01" y1="10" y2="10"/>
-                <path d="M17.32 5H6.68a4 4 0 0 0-3.978 3.59c-.006.052-.01.101-.017.152C2.604 9.416 2 14.456 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.414-1.414A2 2 0 0 1 9.828 16h4.344a2 2 0 0 1 1.414.586L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.545-.604-6.584-.685-7.258-.007-.05-.011-.1-.017-.151A4 4 0 0 0 17.32 5z"/>
+        </div>
+        <div class="stat-card">
+            <div><strong><?= e($stats['playing']) ?></strong><span>Rozohraných hier</span></div>
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                 stroke-linecap="round" stroke-linejoin="round">
+                <path d="M6 11h4m-2-2v4m7-1h.01M18 10h.01"/>
+                <path d="M6.7 5h10.6a4 4 0 0 1 4 3.6l.7 7.4a3 3 0 0 1-5 2l-1.6-1.4a2 2 0 0 0-1.4-.6H10a2 2 0 0 0-1.4.6L7 18a3 3 0 0 1-5-2l.7-7.4A4 4 0 0 1 6.7 5z"/>
             </svg>
-        </article>
-        <article class="stat-card">
-            <div><strong>6</strong><span>Vo wishliste</span></div>
-            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
-                 stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
-                 class="lucide lucide-heart preview-icon">
-                <path d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5"/>
+        </div>
+        <div class="stat-card">
+            <div><strong><?= e($stats['planned']) ?></strong><span>V pláne zahrať</span></div>
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                 stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 3v18m9-9H3"/>
             </svg>
-        </article>
+        </div>
     </section>
 
     <section class="hero-banner">
         <div class="hero-copy">
             <h2>Aká bude ďalšia hra v tvojej zbierke?</h2>
-            <p>Stovky príbehov čakajú na teba. Objavuj novinky, klasiky aj skryté klenoty.</p>
+            <p>Objavuj novinky, klasiky aj skryté klenoty.</p>
             <a class="button" href="<?= $link->url('home.catalog') ?>">
                 <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
                      stroke-linecap="round" stroke-linejoin="round">
@@ -70,60 +72,96 @@
 
     <div class="dashboard-grid">
         <section class="played-section">
-            <div class="section-heading"><h2>Rozohrané hry</h2><a href="<?= $link->url('home.collection') ?>">Všetkých 6 <span>→</span></a></div>
-            <div class="game-grid">
-                <a class="game-card" href="#"><img
-                            src="images/games/ghost-of-tsushima.png"
-                            alt="Ghost of Tsushima"><strong>Ghost of Tsushima</strong><small>PS5 · Fyzicky</small></a>
-                <a class="game-card" href="#"><img
-                            src="images/games/horizon.png"
-                            alt="Horizon Forbidden West">
-                    <strong>Horizon Forbidden West</strong>
-                    <small>PS5 · Digitálne</small></a>
-                <a class="game-card" href="#"><img
-                            src="images/games/returnal.png"
-                            alt="Returnal"><strong>Returnal</strong><small>PS5 · Fyzicky</small></a>
+            <div class="section-heading">
+                <h2>Rozohrané hry</h2>
+                <a href="<?= $link->url('home.collection') ?>">Moja zbierka <span>→</span></a>
             </div>
-            <section class="recent-card">
-                <div class="section-heading"><h2>Nedávno pridané</h2><a href="<?= $link->url('home.collection') ?>">Moja zbierka →</a></div>
-                <div class="recent-list">
-                    <a class="recent-item" href="#"><img
-                                src="images/games/Gran_Turismo_7.png"
-                                alt=""><span><b>Gran Turismo 7</b><small>Pridané 14. 10. 2026 · PS5</small></span><em>Nehraná</em></a>
-                    <a class="recent-item" href="#"><img
-                                src="images/games/bloodborne.png"
-                                alt=""><span><b>Bloodborne</b><small>Pridané 12. 10. 2026 · PS5</small></span><em
-                                class="done">Dohraná</em></a>
-                    <a class="recent-item" href="#"><img
-                                src="images/games/the-last-of-us.png"
-                                alt=""><span><b>The Last of Us Part II</b><small>Pridané 8. 10. 2026 · PS5</small></span><em
-                                class="done">Dohraná</em></a>
+            <?php if ($playingGames === []) { ?>
+                <p class="dashboard-empty">Momentálne nemáš žiadne rozohrané hry.</p>
+            <?php } else { ?>
+                <div class="game-grid">
+                    <?php foreach ($playingGames as $game) { ?>
+                        <a class="game-card" href="<?= e($gameCollectionUrl($game)) ?>">
+                            <img src="<?= e($game['cover_image']) ?>" alt="Obal hry <?= e($game['name']) ?>"
+                                 loading="lazy">
+                            <strong><?= e($game['name']) ?></strong>
+                            <small>PS<?= e($game['platform']) ?> · <?= e(
+                                        $game['ownership'] === 'physical' ? 'Fyzicky' : 'Digitálne'
+                                ) ?></small>
+                        </a>
+                    <?php } ?>
                 </div>
+            <?php } ?>
+
+            <section class="recent-card">
+                <div class="section-heading">
+                    <h2>Nedávno pridané</h2>
+                    <a href="<?= $link->url('home.collection') ?>">Celá zbierka →</a>
+                </div>
+                <?php if ($recentGames === []) { ?>
+                    <p class="dashboard-empty">Zatiaľ nemáš v zbierke žiadne hry.</p>
+                <?php } else { ?>
+                    <div class="recent-list">
+                        <?php foreach ($recentGames as $game) { ?>
+                            <a class="recent-item" href="<?= e($gameCollectionUrl($game)) ?>">
+                                <img src="<?= e($game['cover_image']) ?>" alt="" loading="lazy">
+                                <span>
+                                    <b><?= e($game['name']) ?></b>
+                                    <small>PS<?= e($game['platform']) ?> · <?= e(
+                                                $game['ownership'] === 'physical' ? 'Fyzicky' : 'Digitálne'
+                                        ) ?></small>
+                                </span>
+                                <em class="<?= $game['status'] === 'completed' ? 'done' : '' ?>">
+                                    <?= e($statusLabels[$game['status']] ?? 'Neznámy stav') ?>
+                                </em>
+                            </a>
+                        <?php } ?>
+                    </div>
+                <?php } ?>
             </section>
         </section>
 
         <aside class="side-column">
             <section class="panel progress-panel">
                 <h2>Stav tvojej zbierky</h2>
-                <div class="progress-bar"><i></i><i></i><i></i></div>
-                <div class="legend-row"><span><i class="dot unwatched"></i>Nehrané</span><b>8 <small>· 33 %</small></b>
+                <div class="progress-bar" aria-label="Rozdelenie hier podľa stavu">
+                    <?php foreach ($statusStats as $status) { ?>
+                        <i class="<?= e($status['class']) ?>"
+                           style="width: <?= e(number_format($status['percentage'], 2, '.', '')) ?>%"
+                           title="<?= e($status['label'] . ': ' . $status['count']) ?>"></i>
+                    <?php } ?>
                 </div>
-                <div class="legend-row"><span><i class="dot playing"></i>Rozohrané</span><b>6 <small>· 25 %</small></b>
-                </div>
-                <div class="legend-row"><span><i class="dot finished"></i>Dohrané</span><b>10 <small>· 42 %</small></b>
-                </div>
+                <?php foreach ($statusStats as $status) { ?>
+                    <div class="legend-row">
+                        <span><i class="dot <?= e($status['class']) ?>"></i><?= e($status['label']) ?></span>
+                        <b><?= e($status['count']) ?>
+                            <small>· <?= e(number_format($status['percentage'], 0)) ?> %</small>
+                        </b>
+                    </div>
+                <?php } ?>
             </section>
+
             <section class="panel wishlist-panel">
-                <div class="section-heading"><h2>Ďalšie na zozname</h2><a href="<?= $link->url('home.collection') ?>">Wishlist →</a></div>
-                <div class="wishlist-list">
-                    <a class="wishlist-item" href="#"><img src="images/games/god_of_war.png" alt="God of War"><span><b>God of War</b><small>PS5</small></span><span
-                                class="heart">♡</span></a>
-                    <a class="wishlist-item" href="#"><img src="images/games/spiderman2.png" alt="Marvel's Spider-Man 2"><span><b>Marvel's Spider-Man 2</b><small>PS5</small></span><span
-                                class="heart">♡</span></a>
-                    <a class="wishlist-item" href="#">
-                        <img src="images/games/astro-bot.png"
-                             alt="Astro Bot"><span><b>Astro Bot</b><small>PS5</small></span><span class="heart">♡</span></a>
+                <div class="section-heading">
+                    <h2>Chcem si zahrať</h2>
+                    <a href="<?= $link->url('home.collection') ?>">Moja zbierka →</a>
                 </div>
+                <?php if ($plannedGames === []) { ?>
+                    <p class="dashboard-empty">Zatiaľ tu nemáš naplánované žiadne hry.</p>
+                <?php } else { ?>
+                    <div class="wishlist-list">
+                        <?php foreach ($plannedGames as $game) { ?>
+                            <a class="wishlist-item" href="<?= e($gameCollectionUrl($game)) ?>">
+                                <img src="<?= e($game['cover_image']) ?>" alt="" loading="lazy">
+                                <span>
+                                    <b><?= e($game['name']) ?></b>
+                                    <small>PS<?= e($game['platform']) ?></small>
+                                </span>
+                                <span class="heart" aria-hidden="true">→</span>
+                            </a>
+                        <?php } ?>
+                    </div>
+                <?php } ?>
             </section>
         </aside>
     </div>

@@ -17,7 +17,7 @@ class GameController extends BaseController
     {
         return match ($action) {
             'index' => true,
-            'addToCollection' => $this->user->isLoggedIn(),
+            'collectionForm', 'saveCollectionGame' => $this->user->isLoggedIn(),
             'save', 'delete' => $this->user->isLoggedIn() && $this->user->getRole() === 'admin',
             default => false,
         };
@@ -31,7 +31,29 @@ class GameController extends BaseController
         return $this->html(['games' => Game::getAll()]);
     }
 
-    public function addToCollection(Request $request): Response
+    public function collectionForm(Request $request): Response
+    {
+        if (!$request->isGet()) {
+            throw new HttpException(405);
+        }
+
+        $gameId = filter_var($request->value('game_id'), FILTER_VALIDATE_INT);
+        if ($gameId === false || $gameId < 1) {
+            throw new HttpException(400, 'Vybraná hra nie je platná.');
+        }
+
+        $game = Game::getOne($gameId);
+        if ($game === null) {
+            throw new HttpException(404, 'Vybraná hra neexistuje.');
+        }
+
+        return $this->html([
+            'game' => $game,
+            'collectionGame' => Collection::getGameForUser($this->user->getId(), $gameId),
+        ]);
+    }
+
+    public function saveCollectionGame(Request $request): Response
     {
         if (!$request->isPost()) {
             throw new HttpException(405);
@@ -63,14 +85,36 @@ class GameController extends BaseController
             throw new HttpException(400, 'Poznámka môže mať najviac 32 znakov.');
         }
 
+        $notes = trim($notes) === '' ? null : trim($notes);
+        $userId = $this->user->getId();
+        $existingGame = Collection::getGameForUser($userId, $gameId);
+
+        if ($existingGame !== null) {
+            $updated = Collection::updateGameForUser(
+                $userId,
+                $gameId,
+                $platform,
+                $ownership,
+                $status,
+                $rating,
+                $notes
+            );
+
+            if (!$updated) {
+                throw new \RuntimeException('Údaje hry sa nepodarilo uložiť.');
+            }
+
+            return $this->redirect($this->url('home.collection', ['updated' => '1']));
+        }
+
         $added = Collection::addGameForUser(
-            $this->user->getId(),
+            $userId,
             $gameId,
             $platform,
             $ownership,
             $status,
             $rating,
-            trim($notes) === '' ? null : trim($notes)
+            $notes
         );
 
         return $this->redirect($this->url('home.collection', [
