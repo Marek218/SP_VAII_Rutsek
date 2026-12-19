@@ -49,13 +49,7 @@ class HomeController extends BaseController
             'on_hold' => 'Pozastavená',
             'dropped' => 'Nedokončená',
         ];
-        $statusClasses = [
-            'plan_to_play' => 'unwatched',
-            'playing' => 'playing',
-            'completed' => 'finished',
-            'on_hold' => 'on-hold',
-            'dropped' => 'dropped',
-        ];
+
         $statusCounts = array_fill_keys(array_keys($statusLabels), 0);
 
         foreach ($games as $game) {
@@ -65,17 +59,10 @@ class HomeController extends BaseController
         }
 
         $totalGames = count($games);
-        $statusStats = [];
+        $percentage = array_fill_keys(array_keys($statusLabels), 0);
         foreach ($statusLabels as $status => $label) {
-            $count = $statusCounts[$status];
-            $statusStats[] = [
-                'label' => $label,
-                'class' => $statusClasses[$status],
-                'count' => $count,
-                'percentage' => $totalGames === 0 ? 0 : $count / $totalGames * 100,
-            ];
+            $percentage[$status] = $totalGames === 0 ? 0 : $statusCounts[$status] / $totalGames * 100;
         }
-
         $playingGames = array_values(array_filter(
             $games,
             static fn(array $game): bool => $game['status'] === 'playing'
@@ -92,10 +79,12 @@ class HomeController extends BaseController
                 'total' => $totalGames,
                 'completed' => $statusCounts['completed'],
                 'playing' => $statusCounts['playing'],
-                'planned' => $statusCounts['plan_to_play'],
+                'on_hold' => $statusCounts['on_hold'],
+                'dropped' => $statusCounts['dropped'],
+                'plan_to_play' => $statusCounts['plan_to_play']
             ],
             'statusLabels' => $statusLabels,
-            'statusStats' => $statusStats,
+            'percentage' => $percentage,
             'playingGames' => array_slice($playingGames, 0, 3),
             'recentGames' => array_slice($games, 0, 3),
             'plannedGames' => array_slice($plannedGames, 0, 3),

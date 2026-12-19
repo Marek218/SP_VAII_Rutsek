@@ -4,11 +4,12 @@
 /** @var bool $isLoggedIn */
 /** @var array<string, int> $stats */
 /** @var array<string, string> $statusLabels */
-/** @var array<int, array{label: string, class: string, count: int, percentage: float}> $statusStats */
+/** @var array<string, float> $percentage */
 /** @var array<int, array<string, mixed>> $playingGames */
 /** @var array<int, array<string, mixed>> $recentGames */
 /** @var array<int, array<string, mixed>> $plannedGames */
 /** @var \Framework\Support\LinkGenerator $link */
+
 
 $gameCollectionUrl = static fn(array $game): string => $link->url('game.collectionForm', [
         'game_id' => $game['game_id'],
@@ -47,7 +48,7 @@ $gameCollectionUrl = static fn(array $game): string => $link->url('game.collecti
             </svg>
         </div>
         <div class="stat-card">
-            <div><strong><?= e($stats['planned']) ?></strong><span>V pláne zahrať</span></div>
+            <div><strong><?= e($stats['plan_to_play']) ?></strong><span>V pláne zahrať</span></div>
             <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
                  stroke-linecap="round" stroke-linejoin="round">
                 <path d="M12 3v18m9-9H3"/>
@@ -124,18 +125,17 @@ $gameCollectionUrl = static fn(array $game): string => $link->url('game.collecti
         <aside class="side-column">
             <section class="panel progress-panel">
                 <h2>Stav tvojej zbierky</h2>
-                <div class="progress-bar" aria-label="Rozdelenie hier podľa stavu">
-                    <?php foreach ($statusStats as $status) { ?>
-                        <i class="<?= e($status['class']) ?>"
-                           style="width: <?= e(number_format($status['percentage'], 2, '.', '')) ?>%"
-                           title="<?= e($status['label'] . ': ' . $status['count']) ?>"></i>
+                <div class="progress-bar" role="img" aria-label="Rozdelenie hier podľa stavu">
+                    <?php foreach ($statusLabels as $status => $label) { ?>
+                        <i class="<?= e($status) ?>"
+                           style="width: <?= e(number_format($percentage[$status], 2, '.', '')) ?>%"></i>
                     <?php } ?>
                 </div>
-                <?php foreach ($statusStats as $status) { ?>
+                <?php foreach ($statusLabels as $status => $label) { ?>
                     <div class="legend-row">
-                        <span><i class="dot <?= e($status['class']) ?>"></i><?= e($status['label']) ?></span>
-                        <b><?= e($status['count']) ?>
-                            <small>· <?= e(number_format($status['percentage'], 0)) ?> %</small>
+                        <span><i class="dot <?= e($status) ?>"></i><?= e($label) ?></span>
+                        <b><?= e($stats[$status]) ?>
+                            <small>· <?= e(number_format($percentage[$status], 0)) ?> %</small>
                         </b>
                     </div>
                 <?php } ?>
