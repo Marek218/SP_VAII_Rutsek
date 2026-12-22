@@ -2,117 +2,101 @@
 
 namespace App\Models;
 
-use Framework\DB\Connection;
-use PDO;
-use PDOException;
+use Exception;
+use Framework\Core\Model;
 
-class Collection
+class Collection extends Model
 {
-    public static function addGameForUser(
-        int $userId,
-        int $gameId,
-        int $platform,
-        string $ownership,
-        string $status,
-        int $rating,
-        ?string $notes
-    ): bool {
-        $connection = Connection::getInstance();
-        $collectionId = self::getCollectionIdForUser($userId);
+    protected ?int $id = null;
+    protected ?int $user_id = null;
 
-        $statement = $connection->prepare(
-            'INSERT INTO `collection_game` '
-            . '(`collection_id`, `game_id`, `platform`, `ownership`, `status`, `rating`, `notes`) '
-            . 'VALUES (?, ?, ?, ?, ?, ?, ?)'
-        );
-
-        try {
-            return $statement->execute([
-                $collectionId,
-                $gameId,
-                $platform,
-                $ownership,
-                $status,
-                $rating,
-                $notes,
-            ]);
-        } catch (PDOException $exception) {
-            if ($exception->getCode() === '23000') {
-                return false;
-            }
-
-            throw $exception;
-        }
-    }
-
-    public static function getGameForUser(int $userId, int $gameId): ?array
+    public function getId(): ?int
     {
-        $statement = Connection::getInstance()->prepare(
-            'SELECT cg.`platform`, cg.`ownership`, cg.`status`, cg.`rating`, cg.`notes` '
-            . 'FROM `collections` c '
-            . 'INNER JOIN `collection_game` cg ON cg.`collection_id` = c.`id` '
-            . 'WHERE c.`user_id` = ? AND cg.`game_id` = ?'
-        );
-        $statement->execute([$userId, $gameId]);
-        $game = $statement->fetch(PDO::FETCH_ASSOC);
-
-        return $game === false ? null : $game;
+        return $this->id;
     }
 
-    public static function updateGameForUser(
-        int $userId,
-        int $gameId,
-        int $platform,
-        string $ownership,
-        string $status,
-        int $rating,
-        ?string $notes
-    ): bool {
-        $statement = Connection::getInstance()->prepare(
-            'UPDATE `collection_game` SET `platform` = ?, `ownership` = ?, `status` = ?, '
-            . '`rating` = ?, `notes` = ? WHERE `collection_id` = ? AND `game_id` = ?'
-        );
-
-        return $statement->execute([
-            $platform,
-            $ownership,
-            $status,
-            $rating,
-            $notes,
-            self::getCollectionIdForUser($userId),
-            $gameId,
-        ]);
+    public function getUserId(): ?int
+    {
+        return $this->user_id;
     }
 
+    public function setUserId(int $userId): void
+    {
+        $this->user_id = $userId;
+    }
+
+    /**
+     * @throws Exception
+     */
+    private static function findForUser(int $userId): ?self
+    {
+        $collections = self::getAll('`user_id` = ?', [$userId], limit: 1);
+        return $collections[0] ?? null;
+    }
+
+    /**
+     * @throws Exception
+     * Collection must exist for the user, otherwise an exception is thrown
+     */
+    public static function requireForUser(int $userId): self
+    {
+        $collection = self::findForUser($userId);
+        if ($collection === null) {
+            throw new Exception('The logged-in user does not have a collection.');
+        }
+
+        return $collection;
+    }
+
+    /**
+     * @return CollectionGame[]
+     * @throws Exception
+     */
     public static function getGamesForUser(int $userId): array
     {
-        $statement = Connection::getInstance()->prepare(
-            'SELECT g.`id` AS `game_id`, g.`name`, g.`release_date`, g.`cover_image`, '
-            . 'g.`description`, d.`name` AS `developer_name`, cg.`platform`, cg.`ownership`, '
-            . 'cg.`status`, cg.`rating`, cg.`notes` '
-            . 'FROM `collections` c '
-            . 'INNER JOIN `collection_game` cg ON cg.`collection_id` = c.`id` '
-            . 'INNER JOIN `games` g ON g.`id` = cg.`game_id` '
-            . 'LEFT JOIN `developers` d ON d.`id` = g.`developer_id` '
-            . 'WHERE c.`user_id` = ? ORDER BY cg.`id` DESC'
-        );
-        $statement->execute([$userId]);
-
-        return $statement->fetchAll(PDO::FETCH_ASSOC);
+        $collection = self::findForUser($userId);
+        return $collection?->getAllGames() ?? [];
     }
 
-    private static function getCollectionIdForUser(int $userId): int
+    /**
+     * @return CollectionGame[]
+     * @throws Exception
+     */
+    public function getAllGames(): array
     {
-        $collection = Connection::getInstance()->prepare(
-            'SELECT `id` FROM `collections` WHERE `user_id` = ?'
+        $games = $this->getAllRelated(CollectionGame::class, 'collection_id');
+        usort(
+            $games,
+            static fn(CollectionGame $left, CollectionGame $right): int =>
+                ($right->getId() ?? 0) <=> ($left->getId() ?? 0)
         );
-        $collection->execute([$userId]);
-        $collectionId = $collection->fetchColumn();
 
-        if ($collectionId === false) {
-            throw new \RuntimeException('The logged-in user does not have a collection.');
-        }
+        return $games;
+    }
 
-        return (int)$collectionId;
+    /**
+     * @throws Exception
+     * return CollectionGame|null
+     */
+    public static function getCollectionGameForUser(int $userId, int $gameId): ?CollectionGame
+    {
+        $collection = self::findForUser($userId);
+        return $collection?->getCollectionGame($gameId);
+    }
+
+    /**
+     * @throws Exception
+     * find the collection game for the given game ID, or return null if it doesn't exist
+     */
+    public function getCollectionGame(int $gameId): ?CollectionGame
+    {
+        $games = $this->getAllRelated(
+            CollectionGame::class,
+            'collection_id',
+            '`game_id` = ?',
+            [$gameId]
+        );
+
+        return $games[0] ?? null;
     }
 }

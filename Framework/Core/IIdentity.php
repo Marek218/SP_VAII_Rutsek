@@ -12,6 +12,9 @@ namespace Framework\Core;
  */
 interface IIdentity
 {
+    public function getRole(): string;
+    public function getId(): ?int;
+
     public function getName(): string;
 }
 

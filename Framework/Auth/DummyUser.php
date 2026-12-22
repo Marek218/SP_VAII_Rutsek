@@ -34,4 +34,13 @@ class DummyUser implements IIdentity
     {
         return $this->name;
     }
+
+    public function getRole(): string
+    {
+        return 'guest';
+    }
+    public function getId(): ?int
+    {
+        return null;
+    }
 }

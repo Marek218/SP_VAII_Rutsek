@@ -2,6 +2,8 @@
 
 namespace App\Controllers;
 
+use App\Models\Developer;
+use App\Models\Game;
 use Exception;
 use Framework\Core\BaseController;
 use Framework\Http\Request;
@@ -27,7 +29,7 @@ class AdminController extends BaseController
      */
     public function authorize(Request $request, string $action): bool
     {
-        return $this->user->isLoggedIn() && $this->user->getRole() === 'admin';
+        return $this->user->isLoggedIn();
     }
 
     /**
@@ -48,7 +50,7 @@ class AdminController extends BaseController
      */
     public function games(Request $request): Response
     {
-        return $this->html(['games' => \App\Models\Game::getAll(), 'developers' => \App\Models\Developer::getAll()]);
+        return $this->html(['games' => Game::getAll(), 'developers' => Developer::getAll()]);
     }
 
     /**
@@ -56,7 +58,7 @@ class AdminController extends BaseController
      */
     public function developers(Request $request): Response
     {
-        return $this->html(['developers' => \App\Models\Developer::getAll()]);
+        return $this->html(['developers' => Developer::getAll()]);
     }
 
 }

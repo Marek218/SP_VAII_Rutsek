@@ -5,14 +5,14 @@
 /** @var array<string, int> $stats */
 /** @var array<string, string> $statusLabels */
 /** @var array<string, float> $percentage */
-/** @var array<int, array<string, mixed>> $playingGames */
-/** @var array<int, array<string, mixed>> $recentGames */
-/** @var array<int, array<string, mixed>> $plannedGames */
+/** @var \App\Models\CollectionGame[] $playingGames */
+/** @var \App\Models\CollectionGame[] $recentGames */
+/** @var \App\Models\CollectionGame[] $plannedGames */
 /** @var \Framework\Support\LinkGenerator $link */
 
 
-$gameCollectionUrl = static fn(array $game): string => $link->url('game.collectionForm', [
-        'game_id' => $game['game_id'],
+$gameCollectionUrl = static fn(\App\Models\CollectionGame $collectionGame): string => $link->url('collection.gameForm', [
+        'game_id' => $collectionGame->getGameId(),
 ]);
 ?>
 
@@ -60,7 +60,7 @@ $gameCollectionUrl = static fn(array $game): string => $link->url('game.collecti
         <div class="hero-copy">
             <h2>Aká bude ďalšia hra v tvojej zbierke?</h2>
             <p>Objavuj novinky, klasiky aj skryté klenoty.</p>
-            <a class="button" href="<?= $link->url('home.catalog') ?>">
+            <a class="button" href="<?= $link->url('game.index') ?>">
                 <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
                      stroke-linecap="round" stroke-linejoin="round">
                     <circle cx="12" cy="12" r="10"/>
@@ -75,19 +75,21 @@ $gameCollectionUrl = static fn(array $game): string => $link->url('game.collecti
         <section class="played-section">
             <div class="section-heading">
                 <h2>Rozohrané hry</h2>
-                <a href="<?= $link->url('home.collection') ?>">Moja zbierka <span>→</span></a>
+                <a href="<?= $link->url('collection.index') ?>">Moja zbierka <span>→</span></a>
             </div>
             <?php if ($playingGames === []) { ?>
                 <p class="dashboard-empty">Momentálne nemáš žiadne rozohrané hry.</p>
             <?php } else { ?>
                 <div class="game-grid">
-                    <?php foreach ($playingGames as $game) { ?>
-                        <a class="game-card" href="<?= e($gameCollectionUrl($game)) ?>">
-                            <img src="<?= e($game['cover_image']) ?>" alt="Obal hry <?= e($game['name']) ?>"
+                    <?php foreach ($playingGames as $collectionGame) {
+                        $game = $collectionGame->getGame();
+                        ?>
+                        <a class="game-card" href="<?= e($gameCollectionUrl($collectionGame)) ?>">
+                            <img src="<?= e($game->getCoverImage()) ?>" alt="Obal hry <?= e($game->getName()) ?>"
                                  loading="lazy">
-                            <strong><?= e($game['name']) ?></strong>
-                            <small>PS<?= e($game['platform']) ?> · <?= e(
-                                        $game['ownership'] === 'physical' ? 'Fyzicky' : 'Digitálne'
+                            <strong><?= e($game->getName()) ?></strong>
+                            <small>PS<?= e($collectionGame->getPlatform()) ?> · <?= e(
+                                        $collectionGame->getOwnership() === 'physical' ? 'Fyzicky' : 'Digitálne'
                                 ) ?></small>
                         </a>
                     <?php } ?>
@@ -97,23 +99,25 @@ $gameCollectionUrl = static fn(array $game): string => $link->url('game.collecti
             <section class="recent-card">
                 <div class="section-heading">
                     <h2>Nedávno pridané</h2>
-                    <a href="<?= $link->url('home.collection') ?>">Celá zbierka →</a>
+                    <a href="<?= $link->url('collection.index') ?>">Celá zbierka →</a>
                 </div>
                 <?php if ($recentGames === []) { ?>
                     <p class="dashboard-empty">Zatiaľ nemáš v zbierke žiadne hry.</p>
                 <?php } else { ?>
                     <div class="recent-list">
-                        <?php foreach ($recentGames as $game) { ?>
-                            <a class="recent-item" href="<?= e($gameCollectionUrl($game)) ?>">
-                                <img src="<?= e($game['cover_image']) ?>" alt="" loading="lazy">
+                        <?php foreach ($recentGames as $collectionGame) {
+                            $game = $collectionGame->getGame();
+                            ?>
+                            <a class="recent-item" href="<?= e($gameCollectionUrl($collectionGame)) ?>">
+                                <img src="<?= e($game->getCoverImage()) ?>" alt="" loading="lazy">
                                 <span>
-                                    <b><?= e($game['name']) ?></b>
-                                    <small>PS<?= e($game['platform']) ?> · <?= e(
-                                                $game['ownership'] === 'physical' ? 'Fyzicky' : 'Digitálne'
+                                    <b><?= e($game->getName()) ?></b>
+                                    <small>PS<?= e($collectionGame->getPlatform()) ?> · <?= e(
+                                                $collectionGame->getOwnership() === 'physical' ? 'Fyzicky' : 'Digitálne'
                                         ) ?></small>
                                 </span>
-                                <em class="<?= $game['status'] === 'completed' ? 'done' : '' ?>">
-                                    <?= e($statusLabels[$game['status']] ?? 'Neznámy stav') ?>
+                                <em class="<?= $collectionGame->getStatus() === 'completed' ? 'done' : '' ?>">
+                                    <?= e($statusLabels[$collectionGame->getStatus()] ?? 'Neznámy stav') ?>
                                 </em>
                             </a>
                         <?php } ?>
@@ -144,18 +148,20 @@ $gameCollectionUrl = static fn(array $game): string => $link->url('game.collecti
             <section class="panel wishlist-panel">
                 <div class="section-heading">
                     <h2>Chcem si zahrať</h2>
-                    <a href="<?= $link->url('home.collection') ?>">Moja zbierka →</a>
+                    <a href="<?= $link->url('collection.index') ?>">Moja zbierka →</a>
                 </div>
                 <?php if ($plannedGames === []) { ?>
                     <p class="dashboard-empty">Zatiaľ tu nemáš naplánované žiadne hry.</p>
                 <?php } else { ?>
                     <div class="wishlist-list">
-                        <?php foreach ($plannedGames as $game) { ?>
-                            <a class="wishlist-item" href="<?= e($gameCollectionUrl($game)) ?>">
-                                <img src="<?= e($game['cover_image']) ?>" alt="" loading="lazy">
+                        <?php foreach ($plannedGames as $collectionGame) {
+                            $game = $collectionGame->getGame();
+                            ?>
+                            <a class="wishlist-item" href="<?= e($gameCollectionUrl($collectionGame)) ?>">
+                                <img src="<?= e($game->getCoverImage()) ?>" alt="" loading="lazy">
                                 <span>
-                                    <b><?= e($game['name']) ?></b>
-                                    <small>PS<?= e($game['platform']) ?></small>
+                                    <b><?= e($game->getName()) ?></b>
+                                    <small>PS<?= e($collectionGame->getPlatform()) ?></small>
                                 </span>
                                 <span class="heart" aria-hidden="true">→</span>
                             </a>

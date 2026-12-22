@@ -3,6 +3,7 @@
 namespace App\Controllers;
 
 use App\Models\Collection;
+use App\Models\CollectionGame;
 use Framework\Core\BaseController;
 use Framework\Http\Request;
 use Framework\Http\Responses\Response;
@@ -36,11 +37,12 @@ class HomeController extends BaseController
      * This action serves the main HTML view of the home page.
      *
      * @return Response The response object containing the rendered HTML for the home page.
+     * @throws \Exception
      */
     public function index(Request $request): Response
     {
         $games = $this->user->isLoggedIn()
-            ? Collection::getGamesForUser((int)$this->user->getId())
+            ? Collection::getGamesForUser($this->user->getId())
             : [];
         $statusLabels = [
             'plan_to_play' => 'Nehraná',
@@ -53,8 +55,9 @@ class HomeController extends BaseController
         $statusCounts = array_fill_keys(array_keys($statusLabels), 0);
 
         foreach ($games as $game) {
-            if (isset($statusCounts[$game['status']])) {
-                $statusCounts[$game['status']]++;
+            $status = $game->getStatus();
+            if (isset($statusCounts[$status])) {
+                $statusCounts[$status]++;
             }
         }
 
@@ -65,11 +68,11 @@ class HomeController extends BaseController
         }
         $playingGames = array_values(array_filter(
             $games,
-            static fn(array $game): bool => $game['status'] === 'playing'
+            static fn(CollectionGame $game): bool => $game->getStatus() === 'playing'
         ));
         $plannedGames = array_values(array_filter(
             $games,
-            static fn(array $game): bool => $game['status'] === 'plan_to_play'
+            static fn(CollectionGame $game): bool => $game->getStatus() === 'plan_to_play'
         ));
 
         return $this->html([
@@ -98,27 +101,33 @@ class HomeController extends BaseController
      * authorization.
      *
      * @return Response The response object containing the rendered HTML for the contact page.
+     * @throws \Exception
+     */
+
+    /**
+     * Displays the public contact page.
      */
     public function contact(Request $request): Response
     {
         return $this->html();
     }
 
+    /**
+     * Keeps the previous catalog URL working after moving the catalog to GameController.
+     */
     public function catalog(Request $request): Response
     {
-        return $this->html([
-            'games' => \App\Models\Game::getAll(orderBy: 'name ASC'),
-        ]);
+        return $this->redirect($this->url('game.index'));
     }
 
+    /**
+     * Keeps the previous collection URL working after moving it to CollectionController.
+     *
+     * @return Response Redirect response to the current collection route.
+     */
     public function collection(Request $request): Response
     {
-        return $this->html([
-            'games' => Collection::getGamesForUser($this->user->getId()),
-            'added' => $request->value('added') === '1',
-            'alreadyAdded' => $request->value('alreadyAdded') === '1',
-            'updated' => $request->value('updated') === '1',
-        ]);
+        return $this->redirect($this->url('collection.index'));
     }
 
     public function profile(Request $request): Response

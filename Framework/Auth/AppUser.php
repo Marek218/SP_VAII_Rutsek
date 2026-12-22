@@ -45,6 +45,32 @@ class AppUser
     {
         return $this->identity;
     }
+    public function getRole(): string
+    {
+        if ($this->identity === null) {
+            throw new \BadMethodCallException('Cannot retrieve role when user is not logged in.');
+        }
+        return $this->identity->getRole() ?? 'guest';
+    }
+
+    /**
+     * Retrieves the database ID of the current user.
+     *
+     * @throws \BadMethodCallException If the user is not logged in or has no database ID.
+     */
+    public function getId(): int
+    {
+        if ($this->identity === null) {
+            throw new \BadMethodCallException('Cannot retrieve ID when user is not logged in.');
+        }
+
+        $id = $this->identity->getId();
+        if ($id === null) {
+            throw new \BadMethodCallException('Current identity does not have a user ID.');
+        }
+
+        return $id;
+    }
 
     /**
      * Retrieves the name of the current user.

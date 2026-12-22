@@ -47,7 +47,7 @@ class AuthController extends BaseController
     {
         if ($this->user->isLoggedIn()) {
             return $this->redirect($this->url(
-                $this->user->getRole() === 'admin' ? 'admin.index' : 'home.collection'
+                $this->user->getRole() === 'admin' ? 'admin.index' : 'collection.index'
             ));
         }
 
@@ -61,7 +61,7 @@ class AuthController extends BaseController
             );
             if ($logged) {
                 return $this->redirect($this->url(
-                    $this->app->getAppUser()->getRole() === 'admin' ? 'admin.index' : 'home.collection'
+                    $this->app->getAppUser()->getRole() === 'admin' ? 'admin.index' : 'collection.index'
                 ));
             }
         }
@@ -70,10 +70,13 @@ class AuthController extends BaseController
         return $this->html(compact("message"));
     }
 
+    /**
+     * @throws \Throwable
+     */
     public function register(Request $request): Response
     {
         if ($this->user->isLoggedIn()) {
-            return $this->redirect($this->url('home.collection'));
+            return $this->redirect($this->url('collection.index'));
         }
 
         $message = null;
@@ -102,7 +105,7 @@ class AuthController extends BaseController
                 if (!$this->app->getAuthenticator()->login($username, $password)) {
                     throw new \RuntimeException('Nový účet sa nepodarilo automaticky prihlásiť.');
                 }
-                return $this->redirect($this->url('home.collection'));
+                return $this->redirect($this->url('collection.index'));
             }
         }
 
@@ -115,7 +118,8 @@ class AuthController extends BaseController
      * This action terminates the user's session and redirects them to a view. It effectively clears any authentication
      * tokens or session data associated with the user.
      *
-     * @return ViewResponse The response object that renders the logout view.
+     * @param Request $request
+     * @return Response The response object that renders the logout view.
      */
     public function logout(Request $request): Response
     {

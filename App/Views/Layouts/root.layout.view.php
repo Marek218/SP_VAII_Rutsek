@@ -61,7 +61,7 @@ $isActive = static function (string $controller, string $action) use (
             <span>Prehľad</span>
         </a>
         <a class="nav-item<?= $isActive('home', 'catalog') ? ' active' : '' ?>"
-           href="<?= $link->url('home.catalog') ?>"
+           href="<?= $link->url('game.index') ?>"
             <?= $isActive('home', 'catalog') ? 'aria-current="page"' : '' ?>>
             <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
                  stroke-linecap="round" stroke-linejoin="round">
@@ -71,7 +71,7 @@ $isActive = static function (string $controller, string $action) use (
             <span>Katalóg hier</span>
         </a>
         <a class="nav-item<?= $isActive('home', 'collection') ? ' active' : '' ?>"
-           href="<?= $link->url('home.collection') ?>"
+           href="<?= $link->url('collection.index') ?>"
             <?= $isActive('home', 'collection') ? 'aria-current="page"' : '' ?>>
             <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
                  stroke-linecap="round" stroke-linejoin="round">
